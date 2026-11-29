@@ -2,46 +2,33 @@
 name: Test
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
 
     steps:
-      - name: Checkout GoHell
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Go 1.25
+      - name: Setup Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.25.0'
-          cache: true
-
-      - name: Clone Gophertunnel Dependency
-        run: |
-          git clone --depth 1 \
-            https://github.com/Sandertv/gophertunnel.git \
-            ../gophertunnel-master
 
       - name: Download Dependencies
-        run: go mod download
+        run: go mod tidy
 
-      - name: Run Tests
+      - name: Test
         run: go test ./...
 
-      - name: Build GoHell
+      - name: Build
         run: |
           mkdir -p dist
-          go build -v -o dist/gohell .
+          go build -o dist/gohell .
 
       - name: Upload Binary
         uses: actions/upload-artifact@v4
